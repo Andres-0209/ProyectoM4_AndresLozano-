@@ -1,3 +1,4 @@
+import type { TaskFormValues } from '../types/task'
 import type { AuthFormValues } from '../types/auth'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -11,4 +12,14 @@ export function validateAuthForm(values: AuthFormValues): string | null {
     }
 
     return null
+}
+
+export function validateTaskForm(values: TaskFormValues): string | null {
+  const title = values.title.trim()
+  if (!title) return 'El título es obligatorio.'
+  if (title.length > 100) return 'El título no puede superar los 100 caracteres.'
+  if (values.description.trim().length > 500) {
+    return 'La descripción no puede superar los 500 caracteres.'
+  }
+  return null
 }
