@@ -94,3 +94,5 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (min-width: 640px) {
   .task-list { grid-template-columns: 1fr 1fr; }
 }
+
+.summary { margin-bottom: 1.5rem; }
