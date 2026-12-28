@@ -8,9 +8,11 @@ import {
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
-import type { Task, TaskFormValues } from '../types/task'
+import type { Task, TaskFormValues, TaskPlacement } from '../types/task'
+import { sortTasks } from '../utils/taskOrder'
 import { db } from './firebase'
 
 const tasksCollection = collection(db, 'tasks')
@@ -22,6 +24,9 @@ function toTask(snapshot: QueryDocumentSnapshot): Task {
     title: data.title,
     description: data.description,
     completed: data.completed,
+    priority: data.priority ?? 'medium',
+    dueDate: data.dueDate ?? null,
+    position: data.position ?? null,
     userId: data.userId,
     createdAt: data.createdAt.toDate(),
   }
@@ -36,9 +41,7 @@ export function subscribeToTasks(
   return onSnapshot(
     userTasks,
     (snapshot) => {
-      const tasks = snapshot.docs.map(toTask)
-      tasks.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      onChange(tasks)
+      onChange(sortTasks(snapshot.docs.map(toTask)))
     },
     onError,
   )
@@ -48,17 +51,32 @@ export async function createTask(userId: string, values: TaskFormValues): Promis
   await addDoc(tasksCollection, {
     title: values.title.trim(),
     description: values.description.trim(),
+    priority: values.priority,
+    dueDate: values.dueDate,
+    position: null,
     completed: false,
     userId,
     createdAt: serverTimestamp(),
   })
 }
 
-export async function updateTask(taskId: string, values: TaskFormValues): Promise<void> {
-  await updateDoc(doc(tasksCollection, taskId), {
+export async function updateTask(task: Task, values: TaskFormValues): Promise<void> {
+  const keepsPlace = values.priority === task.priority && values.dueDate === task.dueDate
+  await updateDoc(doc(tasksCollection, task.id), {
     title: values.title.trim(),
     description: values.description.trim(),
+    priority: values.priority,
+    dueDate: values.dueDate,
+    position: keepsPlace ? task.position : null,
   })
+}
+
+export async function saveTaskOrder(placements: TaskPlacement[]): Promise<void> {
+  const batch = writeBatch(db)
+  placements.forEach(({ id, priority, position }) => {
+    batch.update(doc(tasksCollection, id), { priority, position })
+  })
+  await batch.commit()
 }
 
 export async function setTaskCompleted(taskId: string, completed: boolean): Promise<void> {

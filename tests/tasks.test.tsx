@@ -2,10 +2,11 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SummaryButton } from '../src/components/SummaryButton'
+import { TaskBoard } from '../src/components/TaskBoard'
 import { TaskForm } from '../src/components/TaskForm'
 import { TaskList } from '../src/components/TaskList'
 import { sendSummary } from '../src/services/emailService'
-import { deleteTask, setTaskCompleted } from '../src/services/taskService'
+import { deleteTask, setTaskCompleted, subscribeToTasks } from '../src/services/taskService'
 import type { Task } from '../src/types/task'
 
 vi.mock('../src/services/taskService')
@@ -16,6 +17,9 @@ const task: Task = {
   title: 'Lavar ropa',
   description: 'Primero la blanca',
   completed: false,
+  priority: 'medium',
+  dueDate: null,
+  position: null,
   userId: 'usuario-1',
   createdAt: new Date('2026-12-28'),
 }
@@ -37,9 +41,16 @@ describe('TaskForm', () => {
     const title = screen.getByLabelText<HTMLInputElement>('Título')
 
     await userEvent.type(title, 'Comprar pan')
+    await userEvent.selectOptions(screen.getByLabelText('Prioridad'), 'Alta')
+    await userEvent.type(screen.getByLabelText(/Vence/), '2026-12-31')
     await userEvent.click(screen.getByRole('button', { name: 'Agregar' }))
 
-    expect(onSubmit).toHaveBeenCalledWith({ title: 'Comprar pan', description: '' })
+    expect(onSubmit).toHaveBeenCalledWith({
+      title: 'Comprar pan',
+      description: '',
+      priority: 'high',
+      dueDate: '2026-12-31',
+    })
     expect(title.value).toBe('')
   })
 
@@ -58,21 +69,37 @@ describe('TaskForm', () => {
 
 describe('TaskList', () => {
   it('avisa cuando no hay tareas', () => {
-    render(<TaskList tasks={[]} />)
+    render(<TaskList tasks={[]} emptyMessage="Aún no tienes tareas" />)
     expect(screen.getByText(/Aún no tienes tareas/)).toBeTruthy()
   })
 
   it('marca una tarea como completada', async () => {
-    render(<TaskList tasks={[task]} />)
+    render(<TaskList tasks={[task]} emptyMessage="" />)
     await userEvent.click(screen.getByRole('checkbox', { name: 'Lavar ropa' }))
     expect(setTaskCompleted).toHaveBeenCalledWith('tarea-1', true)
   })
 
   it('no elimina si se cancela la confirmación', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(false)
-    render(<TaskList tasks={[task]} />)
+    render(<TaskList tasks={[task]} emptyMessage="" />)
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
     expect(deleteTask).not.toHaveBeenCalled()
+  })
+})
+
+describe('TaskBoard', () => {
+  it('filtra las tareas por estado', async () => {
+    vi.mocked(subscribeToTasks).mockImplementation((_userId, onChange) => {
+      onChange([task, { ...task, id: 'tarea-2', title: 'Comprar pan', completed: true }])
+      return () => {}
+    })
+    render(<TaskBoard userId="usuario-1" />)
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Completadas (1)' }))
+
+    expect(screen.queryByText('Lavar ropa')).toBeNull()
+    expect(screen.getByText('Comprar pan')).toBeTruthy()
   })
 })
 

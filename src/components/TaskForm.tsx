@@ -1,9 +1,15 @@
 import { useId, useState, type FormEvent } from 'react'
-import type { TaskFormValues } from '../types/task'
+import type { Priority, TaskFormValues } from '../types/task'
+import { PRIORITIES, PRIORITY_LABELS } from '../utils/labels'
 import { validateTaskForm } from '../utils/validators'
 import { FormField } from './FormField'
 
-const EMPTY_VALUES: TaskFormValues = { title: '', description: '' }
+const EMPTY_VALUES: TaskFormValues = {
+  title: '',
+  description: '',
+  priority: 'medium',
+  dueDate: null,
+}
 
 interface TaskFormProps {
   initialValues?: TaskFormValues
@@ -21,12 +27,14 @@ export function TaskForm({
   const id = useId()
   const [title, setTitle] = useState(initialValues.title)
   const [description, setDescription] = useState(initialValues.description)
+  const [priority, setPriority] = useState<Priority>(initialValues.priority)
+  const [dueDate, setDueDate] = useState(initialValues.dueDate ?? '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const values: TaskFormValues = { title, description }
+    const values: TaskFormValues = { title, description, priority, dueDate: dueDate || null }
     const validationError = validateTaskForm(values)
     setError(validationError)
     if (validationError) return
@@ -36,6 +44,8 @@ export function TaskForm({
       await onSubmit(values)
       setTitle(initialValues.title)
       setDescription(initialValues.description)
+      setPriority(initialValues.priority)
+      setDueDate(initialValues.dueDate ?? '')
     } catch {
       setError('No se pudo guardar la tarea. Inténtalo de nuevo.')
     } finally {
@@ -53,10 +63,29 @@ export function TaskForm({
         onChange={setTitle}
       />
       <div className="field">
+        <label htmlFor={`${id}-priority`}>Prioridad</label>
+        <select
+          id={`${id}-priority`}
+          value={priority}
+          onChange={(event) => setPriority(event.target.value as Priority)}
+        >
+          {PRIORITIES.map((option) => (
+            <option key={option} value={option}>{PRIORITY_LABELS[option]}</option>
+          ))}
+        </select>
+      </div>
+      <FormField
+        id={`${id}-due-date`}
+        label="Vence (opcional)"
+        type="date"
+        value={dueDate}
+        onChange={setDueDate}
+      />
+      <div className="field field-wide">
         <label htmlFor={`${id}-description`}>Descripción (opcional)</label>
         <textarea
           id={`${id}-description`}
-          rows={3}
+          rows={2}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />

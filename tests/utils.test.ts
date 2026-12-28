@@ -1,15 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { buildSummaryText, parseTasks } from '../api/_lib/summary'
+import type { TaskFormValues } from '../src/types/task'
 import { validateAuthForm, validateTaskForm } from '../src/utils/validators'
+
+const values: TaskFormValues = { title: 'Pan', description: '', priority: 'low', dueDate: null }
 
 describe('validateTaskForm', () => {
   it('rechaza un título que solo tiene espacios', () => {
-    expect(validateTaskForm({ title: '   ', description: '' })).toBe('El título es obligatorio.')
+    expect(validateTaskForm({ ...values, title: '   ' })).toBe('El título es obligatorio.')
   })
 
   it('acepta 100 caracteres y rechaza 101', () => {
-    expect(validateTaskForm({ title: 'a'.repeat(100), description: '' })).toBeNull()
-    expect(validateTaskForm({ title: 'a'.repeat(101), description: '' })).not.toBeNull()
+    expect(validateTaskForm({ ...values, title: 'a'.repeat(100) })).toBeNull()
+    expect(validateTaskForm({ ...values, title: 'a'.repeat(101) })).not.toBeNull()
+  })
+
+  it('rechaza una fecha con un formato incorrecto', () => {
+    expect(validateTaskForm({ ...values, dueDate: '2026-12-31' })).toBeNull()
+    expect(validateTaskForm({ ...values, dueDate: '12026-12-31' })).not.toBeNull()
   })
 })
 
