@@ -8,6 +8,7 @@ export function RegisterPage() {
       title="Crear cuenta"
       submitLabel="Registrarme"
       passwordAutoComplete="new-password"
+      confirmPassword
       onSubmit={registerUser}
     >
       <p>¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link></p>

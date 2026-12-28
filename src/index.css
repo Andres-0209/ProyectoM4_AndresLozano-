@@ -63,6 +63,10 @@ input, textarea, select {
 
 textarea { resize: vertical; }
 
+.password-input { position: relative; }
+.password-input input { padding-right: 3rem; }
+.password-input input::-ms-reveal { display: none; }
+
 button {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
@@ -78,7 +82,7 @@ button {
 button:hover:not(:disabled) { filter: brightness(1.08); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.secondary, .danger, .drag-handle, .filters button {
+.secondary, .danger, .drag-handle, .password-toggle, .filters button {
   font-weight: 500;
   color: var(--text);
   background: transparent;
@@ -87,6 +91,24 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .secondary:hover, .danger:hover, .filters button:hover { background: rgb(169 196 255 / 14%); }
 .danger { color: var(--alert); }
+
+.password-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  padding: 0;
+  border-color: transparent;
+}
+
+.password-toggle svg {
+  width: 1.375rem;
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .error { color: var(--alert); }

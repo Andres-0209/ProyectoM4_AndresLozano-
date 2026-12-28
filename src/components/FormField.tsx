@@ -1,7 +1,7 @@
 interface FormFieldProps {
   id: string
   label: string
-  type: 'text' | 'email' | 'password' | 'date'
+  type: 'text' | 'email' | 'date'
   value: string
   autoComplete?: string
   onChange: (value: string) => void
