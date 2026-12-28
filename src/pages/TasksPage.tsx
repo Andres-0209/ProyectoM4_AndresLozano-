@@ -17,10 +17,14 @@ export function TasksPage() {
 
   return (
     <main className="tasks-page">
-      <h1>Mis tareas</h1>
-      <p>{user?.email}</p>
+      <header className="page-header">
+        <h1>Mis tareas</h1>
+        <p>{user?.email}</p>
+        <button type="button" className="secondary" onClick={handleLogout}>
+          Cerrar sesión
+        </button>
+      </header>
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="button" onClick={handleLogout}>Cerrar sesión</button>
       {user && <TaskBoard userId={user.uid} />}
     </main>
   )

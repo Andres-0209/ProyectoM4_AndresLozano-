@@ -1,98 +1,278 @@
+:root {
+  color-scheme: dark;
+  --night: #0a0f2a;
+  --panel: rgb(16 23 58 / 95%);
+  --field: #0c1233;
+  --line: #3a4a86;
+  --text: #edf1ff;
+  --muted: #b4c0ea;
+  --ember: #ffb394;
+  --sky: #a9c4ff;
+  --mist: #8b93c4;
+  --alert: #ff9d9d;
+  --light: linear-gradient(90deg, var(--ember), #fff 50%, var(--sky));
+}
+
 * { box-sizing: border-box; }
 
 body {
+  min-height: 100vh;
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #f4f4f8;
-  color: #1f1f2e;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--night);
 }
 
-.auth-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+/* Paisaje fijo detrás de todas las pantallas */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url('./assets/landscape.svg') bottom center / max(100%, 1100px) auto no-repeat,
+    radial-gradient(circle at 18% 14%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 34% 7%, #cfdcff 0 1px, transparent 2px),
+    radial-gradient(circle at 63% 11%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 20%, #ffd9c8 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 6%, #fff 0 1px, transparent 2px),
+    linear-gradient(#0a0f2a, #17214f 55%, #33437f);
 }
 
-.card {
+h1 { margin: 0; font-size: 2rem; font-weight: 300; line-height: 1.2; }
+a { color: var(--sky); }
+p { margin: 0; }
+
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Formularios y botones */
+.field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.field label { font-size: 0.875rem; color: var(--muted); }
+
+input, textarea, select {
   width: 100%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
-}
-
-.field { display: flex; flex-direction: column; gap: 0.25rem; }
-
-input, textarea {
-  width: 100%;
-  padding: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
   font: inherit;
-  border: 1px solid #b8b8c8;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 
+textarea { resize: vertical; }
+
 button {
-  padding: 0.75rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
   font: inherit;
-  color: #fff;
-  background: #5b2be0;
-  border: 0;
+  font-weight: 600;
+  color: #131a40;
+  background: var(--light);
+  border: 1px solid transparent;
   border-radius: 8px;
   cursor: pointer;
 }
 
-button:disabled { opacity: 0.6; cursor: not-allowed; }
+button:hover:not(:disabled) { filter: brightness(1.08); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.error { margin: 0; color: #b00020; }
-.status { padding: 2rem; text-align: center; }
-.tasks-page { max-width: 720px; margin: 0 auto; padding: 1rem; }
+.secondary, .danger, .drag-handle, .filters button {
+  font-weight: 500;
+  color: var(--text);
+  background: transparent;
+  border-color: var(--line);
+}
 
-.task-form {
+.secondary:hover, .danger:hover, .filters button:hover { background: rgb(169 196 255 / 14%); }
+.danger { color: var(--alert); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.error { color: var(--alert); }
+.status { padding: 3rem 1rem; text-align: center; }
+
+/* Acceso: el anillo de luz rodea la tarjeta */
+.auth-page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.auth-page::before, .pyramid::before {
+  content: '';
+  position: absolute;
+  border: 5px solid #fff4ec;
+  border-radius: 50%;
+  box-shadow:
+    0 0 14px var(--ember),
+    0 0 60px rgb(255 160 125 / 55%),
+    inset 0 0 14px var(--ember),
+    inset 0 0 70px rgb(120 155 255 / 50%);
+  pointer-events: none;
+}
+
+.auth-page::before { width: 660px; height: 660px; }
+
+.card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin: 1.5rem 0;
+  width: 100%;
+  max-width: 380px;
+  padding: 1.75rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
-.task .task-form { margin: 0; }
+/* Tareas */
+.tasks-page { max-width: 1160px; margin: 0 auto; padding: 1.5rem 1rem 6rem; }
 
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid;
+  border-image: var(--light) 1;
+}
 
-.task-list {
+.page-header p { margin-left: auto; color: var(--muted); overflow-wrap: anywhere; }
+
+.task-form { display: grid; gap: 1rem; }
+
+.tasks-page > .task-form {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.filters button { background: var(--panel); }
+.filters button[aria-pressed='true'] { color: #131a40; background: var(--sky); }
+.summary p { margin-top: 0.5rem; }
+
+/* Pirámide: en móvil, una columna que se ensancha hacia la base */
+.pyramid {
+  position: relative;
   display: grid;
+  justify-items: center;
   gap: 1rem;
   margin: 0;
-  padding: 0;
+  padding: 5rem 0 0;
   list-style: none;
 }
 
+.pyramid::before {
+  top: 1.5rem;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  transform: translateX(-50%);
+}
+
 .task {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  width: 100%;
   min-width: 0;
   padding: 1rem;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   overflow-wrap: anywhere;
 }
 
-.task-title { display: flex; align-items: flex-start; gap: 0.75rem; font-weight: 600; }
-.task-title input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin: 0; }
-.task-description { margin: 0; white-space: pre-wrap; }
-.completed .task-title span { text-decoration: line-through; color: #66667a; }
+.task:nth-child(1) { width: 80%; }
+.task:nth-child(2) { width: 90%; }
+.task.editing { width: 100%; }
 
-.secondary { color: #1f1f2e; background: #e4e4ee; }
-.danger { background: #b00020; }
+.priority-high { --tone: var(--ember); border-color: var(--ember); }
+.priority-medium { --tone: var(--sky); }
+.priority-low { --tone: var(--mist); }
 
-@media (min-width: 640px) {
-  .task-list { grid-template-columns: 1fr 1fr; }
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.75rem;
+  padding-right: 3rem;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
-.summary { margin-bottom: 1.5rem; }
+.task-priority { font-weight: 600; color: var(--tone); }
+.overdue { color: var(--alert); }
+
+.drag-handle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  border-color: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.task-title { display: flex; align-items: flex-start; gap: 0.75rem; font-weight: 600; }
+
+.task-title input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  margin: 0.125rem 0 0;
+  accent-color: var(--sky);
+}
+
+.task-description { color: var(--muted); white-space: pre-wrap; }
+.task > .actions { margin-top: auto; }
+
+.completed { border-style: dashed; }
+.completed .task-title span { color: var(--muted); text-decoration: line-through; }
+
+.dragging { z-index: 1; cursor: grabbing; box-shadow: 0 0 32px rgb(169 196 255 / 45%); }
+.drop-target { border-color: #fff; box-shadow: 0 0 24px rgb(255 179 148 / 60%); }
+
+@media (min-width: 640px) {
+  .tasks-page > .task-form { grid-template-columns: 1fr 10rem 11rem; }
+  .tasks-page > .task-form > :is(.field-wide, .error, .actions) { grid-column: 1 / -1; }
+}
+
+/* Tableta: 1 arriba y 2 por fila debajo */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pyramid { grid-template-columns: 1fr 1fr; }
+  .task:nth-child(n) { width: 100%; }
+  .task:first-child { grid-column: 1 / -1; width: 50%; }
+}
+
+/* Escritorio: 1, 2, 3 y 4 por fila; la columna la calcula getPyramidColumn */
+@media (min-width: 1024px) {
+  .pyramid { grid-template-columns: repeat(8, 1fr); }
+  .task:nth-child(n) { grid-column: var(--column) / span 2; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task { transition: none !important; }
+}
