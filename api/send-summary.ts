@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2'
 import { buildSummaryText, parseTasks } from './_lib/summary.js'
 
